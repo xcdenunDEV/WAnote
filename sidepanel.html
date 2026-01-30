@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WAnote - Order Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-title">
+        <span class="header-icon">📋</span>
+        <h1>WAnote</h1>
+      </div>
+      <div class="header-actions">
+        <!-- Sync Status Indicator -->
+        <div class="sync-indicator idle" id="syncIndicator" title="Status sinkronisasi">
+          <span class="sync-icon">☁️</span>
+          <span class="sync-text">Sync aktif</span>
+        </div>
+        <button class="btn-add" id="btnAddNote" title="Tambah Catatan">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Filters -->
+    <div class="filters">
+      <div class="filter-group">
+        <select id="filterCategory" class="filter-select">
+          <option value="">Semua Kategori</option>
+        </select>
+        <select id="filterPayment" class="filter-select">
+          <option value="">Semua Pembayaran</option>
+          <option value="paid">✅ Lunas</option>
+          <option value="unpaid">⏳ Belum Bayar</option>
+        </select>
+        <select id="filterOrder" class="filter-select">
+          <option value="">Semua Status</option>
+          <option value="processing">🔄 Sedang Diproses</option>
+          <option value="completed">✅ Selesai</option>
+          <option value="pending">⏸️ Belum Selesai</option>
+          <option value="cancelled">❌ Cancel</option>
+        </select>
+      </div>
+      <button class="btn-manage-cat" id="btnManageCategories" title="Kelola Kategori">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path
+            d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z">
+          </path>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats" id="stats">
+      <div class="stat-item">
+        <span class="stat-value" id="statTotal">0</span>
+        <span class="stat-label">Total</span>
+      </div>
+      <div class="stat-item stat-unpaid">
+        <span class="stat-value" id="statUnpaid">0</span>
+        <span class="stat-label">Belum Bayar</span>
+      </div>
+      <div class="stat-item stat-processing">
+        <span class="stat-value" id="statProcessing">0</span>
+        <span class="stat-label">Diproses</span>
+      </div>
+    </div>
+
+    <!-- Notes List -->
+    <div class="notes-list" id="notesList">
+      <!-- Notes will be rendered here -->
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state" id="emptyState" style="display: none;">
+      <div class="empty-icon">📝</div>
+      <p>Belum ada catatan</p>
+      <button class="btn-primary" id="btnAddFirst">Tambah Catatan Pertama</button>
+    </div>
+
+    <!-- Footer Credit -->
+    <footer class="app-footer">
+      <span>extension by <a href="https://github.com/xcdenun07" target="_blank" rel="noopener">@xcdenun07</a></span>
+    </footer>
+  </div>
+
+  <!-- Modal: Add/Edit Note -->
+  <div class="modal" id="noteModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modalTitle">Tambah Catatan</h2>
+        <button class="modal-close" id="modalClose">&times;</button>
+      </div>
+      <form id="noteForm">
+        <input type="hidden" id="noteId">
+
+        <div class="form-group">
+          <label for="noteTitle">Judul / Nama Customer</label>
+          <input type="text" id="noteTitle" placeholder="Contoh: Pak Budi - Print 50 halaman" required>
+        </div>
+
+        <div class="form-group">
+          <label for="notePhone">Nomor WhatsApp</label>
+          <div class="phone-input-wrapper">
+            <input type="text" id="notePhone" placeholder="Contoh: +6281234567890">
+            <button type="button" class="btn-grab-phone" id="btnGrabPhone" title="Ambil dari chat aktif">
+              📱 Ambil
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="noteCategory">Kategori</label>
+          <select id="noteCategory" required>
+            <!-- Categories will be loaded dynamically -->
+          </select>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="notePayment">Status Pembayaran</label>
+            <select id="notePayment" required>
+              <option value="unpaid">⏳ Belum Bayar</option>
+              <option value="paid">✅ Lunas</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="noteOrder">Status Order</label>
+            <select id="noteOrder" required>
+              <option value="pending">⏸️ Belum Selesai</option>
+              <option value="processing">🔄 Sedang Diproses</option>
+              <option value="completed">✅ Selesai</option>
+              <option value="cancelled">❌ Cancel</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="noteDescription">Keterangan (Opsional)</label>
+          <textarea id="noteDescription" rows="3" placeholder="Detail pesanan, catatan khusus, dll..."></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn-secondary" id="btnCancel">Batal</button>
+          <button type="submit" class="btn-primary">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Manage Categories -->
+  <div class="modal" id="categoryModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Kelola Kategori</h2>
+        <button class="modal-close" id="categoryModalClose">&times;</button>
+      </div>
+
+      <div class="category-list" id="categoryList">
+        <!-- Categories will be rendered here -->
+      </div>
+
+      <div class="add-category-form" id="addCategoryForm">
+        <div class="form-group">
+          <label>Tambah Kategori Baru</label>
+          <div class="category-input-row">
+            <button type="button" class="icon-picker" id="iconPicker">🏷️</button>
+            <input type="text" id="newCategoryName" placeholder="Nama kategori">
+            <button type="button" class="btn-add-cat" id="btnAddCategory">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="icon-picker-dropdown" id="iconPickerDropdown" style="display: none;">
+        <!-- Icons will be rendered here -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast">
+    <span class="toast-message"></span>
+  </div>
+
+  <script src="js/utils.js"></script>
+  <script src="js/sync.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/app.js"></script>
+</body>
+
+</html>
